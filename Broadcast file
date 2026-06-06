@@ -1,0 +1,74 @@
+import telebot
+import os
+
+TOKEN = os.getenv("8494366122:AAGxD1K1UalrW6wtSSRpep7LsQ1fDW34-mQ")  # Set in Railway/GitHub Secrets
+ADMIN_ID = 8484801336  # Replace with your Telegram ID
+
+bot = telebot.TeleBot(TOKEN)
+
+users = set()
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    users.add(message.chat.id)
+    bot.reply_to(
+        message,
+        "Welcome!\nUse /help to see commands."
+    )
+
+@bot.message_handler(commands=['help'])
+def help_cmd(message):
+    bot.reply_to(
+        message,
+        "/start - Start bot\n"
+        "/help - Help menu"
+    )
+
+@bot.message_handler(commands=['users'])
+def users_cmd(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+
+    bot.reply_to(message, f"👥 Total Users: {len(users)}")
+
+@bot.message_handler(commands=['status'])
+def status(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+
+    bot.reply_to(
+        message,
+        f"🤖 Bot Status: ONLINE\n"
+        f"👥 Users: {len(users)}\n"
+        f"✅ Broadcast System: Active"
+    )
+
+@bot.message_handler(commands=['ping'])
+def ping(message):
+    bot.reply_to(message, "🏓 Pong!")
+
+@bot.message_handler(commands=['broadcast'])
+def broadcast(message):
+    if message.from_user.id != ADMIN_ID:
+        return
+
+    text = message.text.replace('/broadcast ', '', 1)
+
+    sent = 0
+    failed = 0
+
+    for user_id in users:
+        try:
+            bot.send_message(user_id, text)
+            sent += 1
+        except:
+            failed += 1
+
+    bot.reply_to(
+        message,
+        f"✅ Broadcast Complete\n"
+        f"Sent: {sent}\n"
+        f"Failed: {failed}"
+    )
+
+bot.infinity_polling()
